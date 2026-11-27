@@ -1,115 +1,257 @@
-# FILE-SYSTEM-MANAGER
 
-## Descripción
+<div align="center">
 
-**FILE-SYSTEM-MANAGER** es un proyecto académico escrito en C++ que simula el comportamiento básico de un sistema de archivos en memoria.
+# File System Manager
 
-El programa representa archivos y directorios mediante tablas de directorio, metadatos y clusters enlazados. Permite almacenar el contenido de los archivos en bloques de tamaño fijo, además de consultar su ubicación y realizar operaciones habituales como crear, eliminar, copiar y mover archivos.
+**An in-memory file system simulator built with C++.**
 
-## Características
+A practical implementation of file management, linked storage allocation,
+directory structures, and metadata management.
 
-- Creación de archivos y directorios.
-- Organización jerárquica de rutas.
-- Almacenamiento de datos en clusters de 32 caracteres.
-- Clusters enlazados para representar archivos mayores que un bloque.
-- Metadatos con tamaño, ruta, extensión, permisos y fecha de creación.
-- Eliminación y liberación de clusters.
-- Copia de archivos entre directorios.
-- Movimiento de archivos entre directorios.
-- Visualización del estado de los clusters y las tablas de directorio.
+![C++](https://img.shields.io/badge/C++-00599C?style=flat-square&logo=cplusplus&logoColor=white)
+![Operating Systems](https://img.shields.io/badge/Operating_Systems-475569?style=flat-square)
+![Data Structures](https://img.shields.io/badge/Data_Structures-2563EB?style=flat-square)
+![Academic Project](https://img.shields.io/badge/Academic_Project-64748B?style=flat-square)
 
-## Modelo del sistema
+</div>
 
-### Metadata
+---
 
-Guarda la información asociada a archivos y directorios:
+## Overview
 
-- Tamaño.
-- Tipo: archivo o directorio.
-- Ruta.
-- Extensión.
-- Permisos.
-- Fecha de creación.
+**File System Manager** is an academic project developed in C++ that simulates the fundamental behavior of a file system entirely in memory.
 
-### Cluster
+The project explores core operating system concepts, including hierarchical directory organization, file metadata management, linked storage allocation, and storage block reutilization.
 
-Representa un bloque físico de almacenamiento. Cada cluster contiene:
+Files are divided into fixed-capacity storage blocks called clusters. Each cluster references the next block in the sequence, allowing files to occupy multiple non-contiguous storage locations.
 
-- Su número o posición.
-- Una porción del contenido del archivo.
-- La posición del siguiente cluster, o `-1` si es el último.
+The implementation demonstrates how file system operations can be modeled using object-oriented programming and standard C++ data structures.
 
-### DirecTable
+## Key Features
 
-Representa una entrada dentro de un directorio. Vincula el nombre de un elemento con su primer cluster y sus metadatos.
+- File and directory creation.
+- Hierarchical directory organization.
+- Linked allocation using clusters of up to 32 bytes.
+- Dynamic storage allocation and reutilization of released clusters.
+- File metadata management.
+- File deletion and storage deallocation.
+- File copying and moving between directories.
+- Basic path and duplicate-entry validation.
+- Visualization of storage clusters and directory tables.
+- Automated demonstration of file system operations.
 
-### Controller
+## System Architecture
 
-Es el componente principal del simulador. Administra las tablas de directorios, los clusters disponibles y las operaciones sobre el sistema de archivos.
+The simulator follows an object-oriented design in which the `Controller` coordinates file system operations and manages the internal storage structures.
 
-## Operaciones disponibles
-
-| Operación | Descripción |
-|---|---|
-| `saveFile()` | Crea un archivo y divide su contenido en clusters. |
-| `saveDirectory()` | Crea un directorio dentro de una ruta existente. |
-| `deleteFile()` | Elimina un archivo y libera sus clusters. |
-| `copyFile()` | Copia el contenido de un archivo a otra ruta. |
-| `moveFile()` | Copia un archivo y elimina el original. |
-| `viewClusters()` | Muestra el contenido y los enlaces de los clusters. |
-| `printTables()` | Muestra las tablas de directorios y sus metadatos. |
-
-## Compilación y ejecución
-
-Se requiere un compilador compatible con C++, como G++:
-
-```bash
-g++ PROJECT.CPP -o file-system-manager
+```mermaid
+flowchart TD
+    A["Main Program"] --> B["Controller"]
+    B --> C["Directory Tables"]
+    B --> D["Cluster Storage"]
+    B --> E["File"]
+    C --> F["Directory Entry"]
+    F --> G["Metadata"]
+    F --> H["First Cluster"]
+    E --> G
+    H --> D
 ```
 
-Ejecuta el programa desde la terminal:
+### Core Components
+
+| Component | Responsibility |
+|:---|:---|
+| `Controller` | Coordinates file operations, directory management, and storage allocation. |
+| `Metadata` | Stores file size, type, path, extension, permissions, and creation date. |
+| `Cluster` | Represents a logical storage block containing data and a reference to the next cluster. |
+| `DirecTable` | Represents a directory entry linking an element's name, metadata, and initial cluster. |
+| `File` | Encapsulates file content and its associated metadata. |
+
+## Storage Allocation Model
+
+The simulator implements a linked allocation strategy in which file content is distributed across clusters with a maximum capacity of 32 bytes.
+
+Each directory entry stores the index of the first cluster. Subsequent clusters are accessed by following their references until the end-of-file marker (`-1`) is reached.
+
+```mermaid
+flowchart LR
+    A["Directory Entry"] --> B["Cluster 0<br/>32 bytes"]
+    B --> C["Cluster 3<br/>32 bytes"]
+    C --> D["Cluster 7<br/>16 bytes"]
+    D --> E["End: -1"]
+```
+
+The diagram illustrates an 80-byte file distributed across three non-contiguous clusters.
+
+When a file is deleted, its associated clusters are released and become available for subsequent allocation.
+
+### Data Structures
+
+| Structure | Purpose |
+|:---|:---|
+| `std::vector<Cluster>` | Stores and manages the collection of storage clusters. |
+| `std::map` | Organizes directory paths and their associated entries. |
+| `std::string` | Represents file content, paths, and textual metadata. |
+
+## Supported Operations
+
+| Method | Description |
+|:---|:---|
+| `saveFile()` | Creates a file and distributes its content across linked clusters. |
+| `saveDirectory()` | Creates a directory within an existing path. |
+| `deleteFile()` | Removes a file and releases its associated clusters. |
+| `copyFile()` | Reconstructs file content and copies it to another directory. |
+| `moveFile()` | Copies a file to a destination and removes the original if the copy succeeds. |
+| `viewClusters()` | Displays cluster content and references. |
+| `printTables()` | Displays directory entries and their metadata. |
+
+## Technologies
+
+<div align="center">
+
+<img src="https://skillicons.dev/icons?i=cpp,git,github&perline=3" alt="Project technologies"/>
+
+</div>
+
+- **Programming Language:** C++
+- **Standard Library:** STL containers and utilities
+- **Programming Paradigm:** Object-Oriented Programming (OOP)
+- **Storage Strategy:** Linked allocation
+- **Compiler:** GNU C++ Compiler (G++)
+
+## Getting Started
+
+### Prerequisites
+
+Make sure you have a C++ compiler installed with support for C++11 or later.
+
+Verify your compiler installation:
 
 ```bash
+g++ --version
+```
+
+### Clone the Repository
+
+```bash
+git clone https://github.com/JuanArchila13/FILE-SYSTEM-MANAGER.git
+cd FILE-SYSTEM-MANAGER
+```
+
+### Compile and Run
+
+#### Linux / macOS
+
+```bash
+g++ -std=c++11 PROJECT.CPP -o file-system-manager
 ./file-system-manager
 ```
 
-En Windows, usando el ejecutable generado por G++:
+#### Windows (PowerShell)
 
 ```powershell
-file-system-manager.exe
+g++ -std=c++11 PROJECT.CPP -o file-system-manager.exe
+.\file-system-manager.exe
 ```
 
-## Flujo de prueba
+## Execution Workflow
 
-El método `init()` incluye una demostración automática que:
+The application includes a predefined demonstration implemented in the `Controller::init()` method.
 
-1. Crea el directorio `root`.
-2. Guarda varios archivos dentro de `/root/`.
-3. Elimina un archivo.
-4. Copia y mueve archivos.
-5. Muestra el estado final de los clusters y las tablas de directorio.
+The demonstration performs the following operations:
 
-El programa principal crea una instancia de `Controller` y ejecuta `init()`.
+1. Creates a directory named `root`.
+2. Creates files with different content sizes.
+3. Deletes a file and releases its allocated clusters.
+4. Creates additional files, allowing released clusters to be reused.
+5. Copies a file to another directory.
+6. Attempts to move a file to an existing destination entry.
+7. Displays the final state of storage clusters.
+8. Prints directory tables and associated metadata.
 
-## Estructura del proyecto
+The application entry point creates a `Controller` instance and executes the demonstration:
+
+```cpp
+int main() {
+    Controller controller;
+    controller.init();
+    return 0;
+}
+```
+
+## Project Structure
 
 ```text
 FILE-SYSTEM-MANAGER/
-├── PROJECT.CPP               Archivo principal del simulador
-├── FileSystemManager/        Archivos relacionados con una versión del proyecto
-├── FileSystemManagerFinal/   Archivos de la versión final
-├── ProjectCopy/              Copia de trabajo del proyecto
-├── a.exe                     Ejecutable de ejemplo
-└── README.md                 Documentación del proyecto
+├── PROJECT.CPP
+├── FileSystemManager/
+├── FileSystemManagerFinal/
+├── ProjectCopy/
+├── a.exe
+└── README.md
 ```
 
-## Limitaciones
+| File / Directory | Description |
+|:---|:---|
+| `PROJECT.CPP` | Main implementation of the file system simulator. |
+| `FileSystemManager/` | Development version of the project. |
+| `FileSystemManagerFinal/` | Alternative final implementation. |
+| `ProjectCopy/` | Development working copy. |
+| `a.exe` | Previously compiled example executable. |
+| `README.md` | Project documentation. |
 
-- El sistema de archivos existe únicamente en memoria durante la ejecución.
-- No hay una interfaz interactiva de consola para introducir comandos personalizados.
-- Las rutas deben proporcionar el formato esperado, normalmente terminando en `/`.
-- Las versiones incluidas en distintas carpetas representan etapas o variantes del desarrollo y pueden contener implementaciones distintas.
+## Current Limitations
 
-## Autor
+This project is an educational simulation rather than a production-ready file system.
 
-Desarrollado por [Juan Archila](https://github.com/JuanArchila13).
+- Storage exists exclusively in memory during execution.
+- Data is not persisted after the application terminates.
+- File permissions are stored as metadata but are not enforced.
+- Directory paths must follow the expected format.
+- Operations are executed through a predefined demonstration rather than an interactive command-line interface.
+- Empty-file handling requires further validation.
+- Different project directories may contain alternative implementations.
+
+## Future Improvements
+
+- [ ] Interactive command-line interface.
+- [ ] Persistent storage using a virtual disk file.
+- [ ] File and directory renaming.
+- [ ] Recursive directory deletion.
+- [ ] File permission enforcement.
+- [ ] Improved path normalization and validation.
+- [ ] Storage capacity and fragmentation metrics.
+- [ ] Automated unit and integration tests.
+- [ ] Cross-platform build configuration using CMake.
+
+## Engineering Concepts
+
+This project provides practical experience with:
+
+- File system internals.
+- Operating system fundamentals.
+- Linked storage allocation.
+- Memory and storage management.
+- Hierarchical data organization.
+- Object-oriented software design.
+- Standard C++ data structures.
+
+---
+
+## Author
+
+**Juan Pablo Archila Amaya**  
+Software Engineer
+
+[![GitHub](https://img.shields.io/badge/GitHub-JuanArchila13-181717?style=flat-square&logo=github)](https://github.com/JuanArchila13)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=flat-square&logo=linkedin)](https://www.linkedin.com/in/juan-pablo-archila-amaya)
+[![Portfolio](https://img.shields.io/badge/Portfolio-Explore-2563EB?style=flat-square)](https://juanarchila13.github.io/portfolio)
+
+---
+
+<div align="center">
+
+Developed as an academic exploration of file system internals
+and storage management using C++.
+
+</div>
